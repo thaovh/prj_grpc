@@ -3,19 +3,21 @@ import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 
 import { HealthCheckModule } from './health-check/health-check.module';
+import { UsersModule } from './users/users.module';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import appConfig from './config/app.config';
+import grpcConfig from './config/grpc.config';
 
 @Module({
   imports: [
-    ConfigModule.forRoot(),
-    LoggerModule.forRoot({
-      pinoHttp: {
-        safe: true,
-        prettyPrint: process.env.NODE_ENV === 'development',
-      },
+    ConfigModule.forRoot({
+      load: [appConfig, grpcConfig],
+      isGlobal: true,
     }),
+    LoggerModule.forRoot(),
     HealthCheckModule,
+    UsersModule,
   ],
   providers: [LoggingInterceptor, TransformInterceptor],
 })

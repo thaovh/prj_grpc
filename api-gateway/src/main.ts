@@ -45,10 +45,10 @@ async function bootstrap() {
 
   // Swagger documentation
   const config = new DocumentBuilder()
-    .setTitle('Organizations API')
-    .setDescription('REST API Gateway for Organizations, Users, and Comments Microservices')
+    .setTitle('Microservices API')
+    .setDescription('REST API Gateway for Microservices')
     .setVersion('1.0')
-    .addTag('organizations')
+    .addTag('users')
     .addTag('health')
     .build();
   const document = SwaggerModule.createDocument(app, config);
@@ -57,7 +57,8 @@ async function bootstrap() {
   const port = process.env.PORT || 3000;
   await app.listen(port);
 
-  const logger = app.get(Logger);
+  // Use Pino logger from LoggerModule
+  const logger = app.get(PinoLogger);
   logger.log(`Application is running on: http://localhost:${port}`);
   logger.log(`Swagger documentation: http://localhost:${port}/api/docs`);
 }

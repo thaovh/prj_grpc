@@ -12,8 +12,60 @@ services:
     environment:
       NODE_ENV: "test"
       PORT: "3000"
+      USERS_SVC_URL: "users-svc"
+      USERS_SVC_PORT: "50051"
+    depends_on:
+      - users-svc
     healthcheck:
       test: ["CMD", "wget", "localhost:3000/healthz -q -O - > /dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: "on-failure"
+
+  users-svc:
+    image: "users-svc:dev"
+    build:
+      context: "./microservices/users-svc"
+    networks:
+      - "frontend"
+      - "backend"
+    ports:
+      - "50051:50051"
+    environment:
+      NODE_ENV: "test"
+      URL: "0.0.0.0"
+      PORT: "50051"
+      DB_HOST: "127.0.0.1"
+      DB_PORT: "1521"
+      DB_USER: "SYSTEM"
+      DB_PASSWORD: "t123456"
+      DB_NAME: "XEPDB1"
+      DB_SID: "XE"
+      DB_SERVICE_NAME: "XEPDB1"
+      DB_CONNECT_STRING: "127.0.0.1:1521/XEPDB1"
+    depends_on:
+      - users-db
+    healthcheck:
+      test: ["CMD", "wget", "localhost:50051 -q -O - > /dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: "on-failure"
+
+  users-db:
+    image: "gvenzl/oracle-xe:21-slim"
+    networks:
+      - "backend"
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: "t123456"
+      ORACLE_DATABASE: "XEPDB1"
+    volumes:
+      - "users-db-data:/opt/oracle/oradata"
+    healthcheck:
+      test: ["CMD", "sqlplus", "-S", "SYSTEM/t123456@localhost:1521/XEPDB1", "@/dev/null"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -37,3 +89,7 @@ services:
 
 networks:
   frontend:
+  backend:
+
+volumes:
+  users-db-data:
