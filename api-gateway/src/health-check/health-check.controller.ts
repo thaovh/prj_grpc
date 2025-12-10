@@ -1,11 +1,13 @@
-import { Response } from 'express'
-
-import { Controller, Get, Res, HttpStatus } from '@nestjs/common'
+import { Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('/healthz')
 export class HealthCheckController {
   @Get()
-  healthCheck(@Res() res: Response) {
-    res.status(HttpStatus.OK).send('OK')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Health check endpoint' })
+  @ApiResponse({ status: 200, description: 'Service is healthy' })
+  healthCheck(): string {
+    return 'OK';
   }
 }
